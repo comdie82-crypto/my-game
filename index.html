@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>홀짝·사다리</title>
+<meta name="claude:search" content="홀짝 맞추기와 사다리 타기 중 하나를 골라 하는 작은 운 게임입니다. 홀짝은 컴퓨터가 쥔 구슬 개수가 홀수인지 짝수인지 맞히며 목숨 3개를 모두 잃으면 끝나고, 사다리는 1~4번이 한 명씩 출발점을 골라 각자 색깔 길을 따라 당첨과 꽝 결과를 함께 봅니다. 주황 바탕 위 흰 카드에 주먹, 구슬, 사다리가 그려져 있습니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main class="wrap">
+  <header>
+    <h1>홀짝·사다리</h1>
+    <p class="rule" id="rule">홀짝은 혼자서 맞히기, 사다리는 1~4번이 한 명씩 출발점을 골라 모두의 결과를 함께 보는 게임이에요.</p>
+  </header>
+
+  <section class="card" aria-label="게임판">
+    <!-- 게임 고르기 -->
+    <div id="picker" class="picker">
+      <h2>무엇을 할까요?</h2>
+      <button class="mode odd" data-mode="oddeven">홀짝<small>쥔 구슬이 홀수? 짝수?</small></button>
+      <button class="mode even" data-mode="ladder">사다리<small>1~4번이 한 명씩 골라서 다 같이 보기</small></button>
+    </div>
+
+    <!-- 게임 화면 -->
+    <div id="game" hidden>
+      <div class="bar">
+        <strong id="modeName">홀짝</strong>
+        <button id="switchBtn" class="link">게임 바꾸기</button>
+      </div>
+
+      <div class="stats" id="stats">
+        <div><span class="lab">점수</span><strong id="score">0</strong></div>
+        <div><span class="lab">목숨</span><strong id="lives" class="lives" aria-label="남은 목숨 3개">♥♥♥</strong></div>
+        <div><span class="lab">판</span><strong id="round">1</strong></div>
+      </div>
+
+      <!-- 홀짝 -->
+      <div id="oe">
+        <div class="stage" id="stage">
+          <svg id="fist" class="fist" viewBox="0 0 200 180" aria-label="구슬을 쥔 손">
+            <ellipse cx="100" cy="166" rx="70" ry="9" class="shadow"/>
+            <rect x="38" y="70" width="128" height="88" rx="34" class="skin"/>
+            <rect x="44" y="44" width="30" height="58" rx="15" class="finger"/>
+            <rect x="74" y="38" width="30" height="62" rx="15" class="finger"/>
+            <rect x="104" y="40" width="30" height="60" rx="15" class="finger"/>
+            <rect x="134" y="50" width="28" height="52" rx="14" class="finger"/>
+            <rect x="26" y="96" width="70" height="30" rx="15" class="thumb"/>
+            <path d="M52 52 v20 M82 46 v20 M112 48 v20 M142 58 v16" class="shine"/>
+          </svg>
+          <div id="marbles" class="marbles" hidden></div>
+        </div>
+      </div>
+
+      <!-- 사다리 -->
+      <div id="ld" hidden>
+        <div class="starts" id="starts">
+          <button data-col="0">1</button>
+          <button data-col="1">2</button>
+          <button data-col="2">3</button>
+          <button data-col="3">4</button>
+        </div>
+        <div class="ladderBox" id="ladderBox">
+          <svg id="ladder" class="ladder" viewBox="0 0 400 370" aria-label="사다리"></svg>
+        </div>
+        <ul id="ldList" class="ldList" aria-label="결과 목록"></ul>
+        <div class="ldActions">
+          <button id="ldAll" class="ldBtn">남은 사람 한꺼번에</button>
+          <button id="ldNew" class="ldBtn alt">새 사다리</button>
+        </div>
+      </div>
+
+      <p id="msg" class="msg" role="status" aria-live="polite">홀일까, 짝일까?</p>
+
+      <div class="choices" id="oeChoices">
+        <button id="oddBtn" class="choice odd">홀 <small>(←)</small></button>
+        <button id="evenBtn" class="choice even">짝 <small>(→)</small></button>
+      </div>
+
+      <div id="end" class="end" hidden>
+        <h2>게임 끝</h2>
+        <p id="endText">최종 점수 0점</p>
+        <button id="restartBtn" class="restart">다시하기 <small>(Enter)</small></button>
+        <button id="endSwitchBtn" class="link">다른 게임 고르기</button>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="script.js"></script>
+</body>
+</html>

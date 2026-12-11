@@ -1,0 +1,99 @@
+/* VOICE: 쉬는 시간의 가벼운 놀이, 밝고 또렷하게
+   IDEA: 구슬치기 놀이판 — 쥔 주먹을 펴면 구슬이 쏟아짐
+   PICTURE: 가운데 큰 주먹, 공개되면 색색의 구슬
+   COLOUR and TYPE: 귤색 바탕, 흰 카드, 먹색 글자, 홀=보라·짝=파랑 / Jua + Noto Sans KR
+   LAYOUT: 한 열 — 제목, 점수줄, 그림, 결과 문구, 큰 버튼 두 개 */
+:root{color-scheme:light dark;
+  --bg:light-dark(#ff8a1f,#2a1606);--ink:light-dark(#1d1a2e,#f6f0ea);
+  --card:light-dark(#ffffff,#3b2213);--soft:light-dark(#fff1e3,#4c2d19);
+  --muted:light-dark(#6b5d55,#d8c2b0);
+  --skin:#f4c39a;--skin2:#e3a77a;
+  --odd:#7b4dff;--even:#1f8bff;--good:#1f9d55;--bad:#e5384b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+.wrap{max-width:560px;margin:0 auto;padding:clamp(20px,4vw,48px) 16px}
+h1,h2{font-family:Jua,"Noto Sans KR",sans-serif;font-weight:400;line-height:1.05;margin:0}
+h1{font-size:clamp(34px,7vw,48px);color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.15)}
+.rule{color:#fff;margin:8px 0 20px;font-size:16px}
+:root[data-theme=dark] .rule{color:var(--muted)}
+
+.card{position:relative;background:var(--card);border-radius:28px;padding:clamp(16px,4vw,28px);box-shadow:0 14px 0 rgba(0,0,0,.15),0 24px 50px rgba(0,0,0,.2)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.stats div{background:var(--soft);border-radius:14px;padding:8px 12px;text-align:center}
+.lab{display:block;font-size:13px;color:var(--muted)}
+.stats strong{font-family:Jua,sans-serif;font-weight:400;font-size:28px;font-variant-numeric:tabular-nums}
+.lives{color:var(--bad);letter-spacing:2px}
+
+.stage{height:230px;display:flex;align-items:center;justify-content:center;margin:16px 0 4px;border-radius:20px;background:var(--soft);transition:background .3s}
+.stage.good{background:color-mix(in srgb,var(--good) 18%,var(--soft))}
+.stage.bad{background:color-mix(in srgb,var(--bad) 18%,var(--soft))}
+.fist{width:200px;height:180px}
+.fist .skin{fill:var(--skin)}
+.fist .finger{fill:var(--skin);stroke:var(--skin2);stroke-width:3}
+.fist .thumb{fill:var(--skin2)}
+.fist .shine{stroke:#fff;stroke-opacity:.5;stroke-width:5;stroke-linecap:round;fill:none}
+.fist .shadow{fill:rgba(0,0,0,.12)}
+.fist.wiggle{animation:wiggle 1.2s ease-in-out infinite}
+@keyframes wiggle{0%,100%{transform:rotate(0)}25%{transform:rotate(-3deg)}75%{transform:rotate(3deg)}}
+
+.marbles{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;max-width:300px;padding:10px}
+.marble{width:44px;height:44px;border-radius:50%;box-shadow:inset -5px -6px 0 rgba(0,0,0,.18),0 4px 6px rgba(0,0,0,.18);position:relative;animation:pop .35s ease-out both}
+.marble::after{content:"";position:absolute;left:10px;top:8px;width:12px;height:9px;border-radius:50%;background:rgba(255,255,255,.75)}
+@keyframes pop{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
+
+.msg{text-align:center;font-family:Jua,sans-serif;font-size:clamp(22px,5vw,28px);line-height:1.2;margin:12px 0 16px;min-height:2.4em;display:flex;align-items:center;justify-content:center}
+.msg.good{color:var(--good)}.msg.bad{color:var(--bad)}
+
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+button{font-family:Jua,"Noto Sans KR",sans-serif;font-size:28px;border:0;border-radius:18px;min-height:72px;color:#fff;cursor:pointer;box-shadow:0 6px 0 rgba(0,0,0,.2)}
+button small{font-family:"Noto Sans KR",sans-serif;font-size:13px;opacity:.85}
+button:active:not(:disabled){transform:translateY(3px);box-shadow:0 3px 0 rgba(0,0,0,.2)}
+button:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
+button:disabled{opacity:.45;cursor:not-allowed}
+.odd{background:var(--odd)}.even{background:var(--even)}
+[hidden]{display:none!important}
+
+/* 게임 고르기 */
+.picker{display:grid;gap:14px;text-align:center}
+.picker h2{font-size:32px;margin-bottom:4px}
+.mode{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:110px;font-size:36px}
+.mode small{font-size:15px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.bar strong{font-family:Jua,sans-serif;font-weight:400;font-size:24px}
+.link{background:none;box-shadow:none;color:var(--ink);font:700 15px "Noto Sans KR",sans-serif;min-height:44px;padding:0 6px;text-decoration:underline;text-underline-offset:3px}
+.link:active:not(:disabled){transform:none;box-shadow:none}
+
+/* 사다리 */
+.starts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:16px}
+.starts button{font-size:24px;min-height:52px;background:var(--even);margin:0 6px}
+.starts button.pick{background:var(--odd)}
+.ladderBox{background:var(--soft);border-radius:20px;margin-top:8px;padding:4px 0;transition:background .3s}
+.ladderBox.good{background:color-mix(in srgb,var(--good) 18%,var(--soft))}
+.ladderBox.bad{background:color-mix(in srgb,var(--bad) 18%,var(--soft))}
+.ladder{display:block;width:100%;height:auto}
+.ladder .rail,.ladder .rung{stroke:var(--muted);stroke-width:6;stroke-linecap:round}
+.ladder .cover{fill:var(--card);opacity:.92}
+.ladder .q{fill:var(--muted);font:56px Jua,sans-serif;text-anchor:middle}
+.ladder .path{fill:none;stroke:var(--odd);stroke-width:9;stroke-linecap:round;stroke-linejoin:round}
+.ladder .res{font:26px Jua,sans-serif;text-anchor:middle}
+.ladder .win{fill:var(--good)}.ladder .lose{fill:var(--bad)}
+.ladder .hit{text-decoration:underline}
+.ladder .who{font:20px Jua,sans-serif;text-anchor:middle}
+.starts button{background:var(--c);color:#fff}
+.starts button:disabled{opacity:1;box-shadow:inset 0 0 0 4px rgba(255,255,255,.7)}
+.starts button.wait:disabled{opacity:.45;box-shadow:0 6px 0 rgba(0,0,0,.2)}
+.ldList{list-style:none;margin:0 0 12px;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ldList li{background:var(--soft);border-radius:12px;padding:8px 12px;border-left:8px solid var(--c);font-weight:700}
+.ldList .win{color:var(--good)}.ldList .lose{color:var(--bad)}.ldList .todo{color:var(--muted);font-weight:400}
+.ldActions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ldBtn{font-size:20px;min-height:56px;background:var(--odd)}
+.ldBtn.alt{background:var(--bad)}
+
+.end{position:absolute;inset:0;border-radius:28px;background:color-mix(in srgb,var(--card) 94%,transparent);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:24px}
+.end h2{font-size:44px}
+.end p{font-size:20px;margin:0}
+.restart{background:var(--bad);padding:0 32px;min-width:220px}
+
+@media(max-width:400px){.stage{height:200px}.fist{width:170px;height:153px}.marble{width:36px;height:36px}.marble::after{left:8px;top:6px;width:10px;height:7px}}
+@media(prefers-reduced-motion:reduce){.fist.wiggle,.marble{animation:none}.stage{transition:none}}
