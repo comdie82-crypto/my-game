@@ -123,13 +123,81 @@ function finish(r) {
  $('#mem').textContent = r.losers.length ? '😱' : '🎉';
  $('#mh').textContent = r.losers.length ? `${r.losers.join(', ')} 당첨!` : '결과 발표';
  $('#mpen').innerHTML = pen ? `<span class="pen">벌칙: ${esc(pen)}</span>` : '';
- // 걸린 줄은 빨강(hit), 통과한 줄은 초록(ok)으로 구분
- const isHit = l => /꽝|💀|💥/.test(l) || r.losers.some(n => l.startsWith(n + ' ') || l.includes(' ' + n + ' ') || l.endsWith(' ' + n));
- const isOk = l => /통과|😊|살았/.test(l);
- $('#ml').innerHTML = r.lines.map(l => `<li class="${isHit(l) ? 'hit' : isOk(l) ? 'ok' : ''}">${esc(l)}</li>`).join('');
+ $('#ml').innerHTML = r.lines.map(l => `<li class="${lineKind(l, r)}">${esc(l)}</li>`).join('');
  $('#manual').classList.add('hidden');
  $('#modal').classList.remove('hidden');
  confetti(); fanfare();
+ prepareShareImage(r);
+}
+// 걸린 줄은 빨강(hit), 통과한 줄은 초록(ok)으로 구분
+function lineKind(l, r) {
+ if (/꽝|💀|💥/.test(l) || r.losers.some(n => l.startsWith(n + ' ') || l.includes(' ' + n + ' ') || l.endsWith(' ' + n))) return 'hit';
+ if (/통과|😊|살았/.test(l)) return 'ok';
+ return '';
+}
+
+/* ---------- 카톡 공유용 결과 그림 ----------
+   카카오 카드는 글자에 색을 넣을 수 없어서, 결과를 색칠한 그림을 만들어 카드에 넣습니다.
+   남색 무대 배경 + 통과(초록) / 꽝(빨강) 줄 */
+function drawResultCard(r) {
+ const pen = S.penalty.trim(), lines = r.lines.slice(0, 10), ROW = 58, GAP = 8;
+ const top0 = pen ? 276 : 200, W = 800, H = Math.max(520, top0 + 24 + lines.length * (ROW + GAP) - GAP + 84 + (r.lines.length > lines.length ? 28 : 0));
+ const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+ const c = cv.getContext('2d');
+ const TITLE = '"Black Han Sans","Malgun Gothic",sans-serif', BODY = '"Noto Sans KR","Malgun Gothic",sans-serif';
+ const rr = (x, y, w, h, rad) => { c.beginPath(); c.moveTo(x + rad, y); c.arcTo(x + w, y, x + w, y + h, rad); c.arcTo(x + w, y + h, x, y + h, rad); c.arcTo(x, y + h, x, y, rad); c.arcTo(x, y, x + w, y, rad); c.closePath(); };
+ const fit = (txt, max, size, font) => { let s = size; c.font = `${s}px ${font}`; while (c.measureText(txt).width > max && s > 18) { s -= 2; c.font = `${s}px ${font}`; } return s; };
+ const cut = (txt, max) => { if (c.measureText(txt).width <= max) return txt; while (txt.length && c.measureText(txt + '…').width > max) txt = txt.slice(0, -1); return txt + '…'; };
+ // 배경: 남색 무대 조명
+ const g = c.createRadialGradient(W / 2, 0, 30, W / 2, 0, H);
+ g.addColorStop(0, '#5a54e0'); g.addColorStop(.6, '#2f2a8f'); g.addColorStop(1, '#1c1966');
+ c.fillStyle = g; c.fillRect(0, 0, W, H);
+ c.lineWidth = 16; c.strokeStyle = '#1b1b1b'; c.strokeRect(8, 8, W - 16, H - 16);
+ c.textAlign = 'center'; c.textBaseline = 'middle';
+ // 게임 이름
+ c.fillStyle = '#ffd23f'; fit(`${G.ic} ${G.name} · ${P.length}명`, 680, 36, TITLE); c.fillText(`${G.ic} ${G.name} · ${P.length}명`, W / 2, 70);
+ // 큰 제목: 걸린 사람
+ const title = r.losers.length ? `😱 ${r.losers.join(', ')} 당첨!` : '🎉 결과 발표';
+ c.fillStyle = '#fff'; fit(title, 700, 64, TITLE); c.fillText(title, W / 2, 145);
+ // 벌칙 알약
+ let top = 200;
+ if (pen) {
+  c.font = `bold 30px ${BODY}`; const t = cut(`🔥 벌칙: ${pen}`, 620), tw = c.measureText(t).width + 56;
+  c.fillStyle = '#ff4f5a'; rr(W / 2 - tw / 2, 196, tw, 54, 27); c.fill(); c.lineWidth = 4; c.strokeStyle = '#1b1b1b'; c.stroke();
+  c.fillStyle = '#fff'; c.fillText(t, W / 2, 224); top = 276;
+ }
+ // 결과판 (흰 판 + 색칠한 줄)
+ const px = 50, pw = W - 100, pb = H - 84;
+ c.fillStyle = '#fff'; rr(px, top, pw, pb - top, 20); c.fill(); c.lineWidth = 5; c.strokeStyle = '#1b1b1b'; c.stroke();
+ const gap = GAP, rowH = ROW, fs = 28;
+ lines.forEach((l, i) => {
+  const y = top + 12 + i * (rowH + gap), k = lineKind(l, r);
+  const [bg, ink, bar] = k === 'hit' ? ['#ff4f5a', '#fff', '#b3121f'] : k === 'ok' ? ['#dcf6e6', '#0f5c33', '#1f9d55'] : ['#fff4cc', '#1b1b1b', '#e0b400'];
+  c.fillStyle = bg; rr(px + 12, y, pw - 24, rowH, 12); c.fill();
+  c.fillStyle = bar; rr(px + 12, y, 12, rowH, 6); c.fill();
+  c.fillStyle = ink; c.textAlign = 'left'; c.font = `${k ? 'bold ' : ''}${fs}px ${BODY}`;
+  c.fillText(cut(l, pw - 80), px + 40, y + rowH / 2 + 1);
+ });
+ if (r.lines.length > lines.length) { c.fillStyle = '#5d5a52'; c.textAlign = 'right'; c.font = `bold 20px ${BODY}`; c.fillText(`외 ${r.lines.length - lines.length}줄`, px + pw - 20, pb - 14); }
+ // 아래 안내
+ c.textAlign = 'center'; c.fillStyle = '#ffd23f'; c.font = `24px ${TITLE}`; c.fillText('복불복 게임 · 아래 버튼으로 나도 해보기', W / 2, H - 44);
+ return cv;
+}
+// 결과가 나오면 미리 그림을 만들어 카카오에 올려 둠 (버튼을 누르면 바로 공유 창이 열리도록)
+let SHARE_IMG = null;
+async function prepareShareImage(r) {
+ SHARE_IMG = null;
+ const job = (async () => {
+  try { await document.fonts.load('64px "Black Han Sans"'); await document.fonts.load('bold 28px "Noto Sans KR"'); } catch (e) {}
+  const cv = drawResultCard(r);
+  const blob = await new Promise(ok => cv.toBlob(ok, 'image/png'));
+  if (!KAKAO_JS_KEY || !blob) return { blob };
+  if (!kakaoReady()) { await loadKakao(); if (!Kakao.isInitialized()) Kakao.init(KAKAO_JS_KEY); }
+  const res = await Kakao.Share.uploadImage({ file: [new File([blob], 'result.png', { type: 'image/png' })] });
+  return { blob, url: res.infos.original.url, w: res.infos.original.width, h: res.infos.original.height };
+ })();
+ SHARE_IMG = { job, done: null };
+ try { SHARE_IMG.done = await job; } catch (e) { console.warn('share image failed', e); SHARE_IMG.done = {}; }
 }
 function shareText() {
  const r = LAST, pen = S.penalty.trim();
@@ -169,21 +237,20 @@ function splitLine(l) {
  const k = l.indexOf(' '); return k > 0 ? [l.slice(0, k), l.slice(k + 1)] : ['', l];
 }
 // 카톡에서 받은 사람이 한눈에 보도록 카드(feed) 모양으로 보냄:
-// 그림 + 큰 제목(걸린 사람) + 벌칙 + 결과표(최대 5줄) + '나도 해보기' 버튼
+// 색칠한 결과 그림(남색 배경, 통과 초록 / 꽝 빨강) + 제목(걸린 사람) + 벌칙 + '나도 해보기' 버튼
 function sendKakao(t, url) {
  const r = LAST, pen = S.penalty.trim(), link = { mobileWebUrl: url, webUrl: url };
  const losers = r.losers.join(', ');
- const items = r.lines.slice(0, 5).map(l => { const [a, b] = splitLine(l); return { item: (a || '·').slice(0, 6), itemOp: b.slice(0, 14) }; });
- const itemContent = { profileText: '복불복 게임', titleImageText: G.name, titleImageCategory: `${P.length}명 참가`, items };
- if (losers) { itemContent.sum = '걸린 사람'; itemContent.sumOp = losers.slice(0, 14); }
+ const img = SHARE_IMG && SHARE_IMG.done && SHARE_IMG.done.url
+  ? { imageUrl: SHARE_IMG.done.url, imageWidth: SHARE_IMG.done.w || 800, imageHeight: SHARE_IMG.done.h || 800 }
+  : { imageUrl: SITE_URL + 'share.png', imageWidth: 800, imageHeight: 400 };
  Kakao.Share.sendDefault({
   objectType: 'feed',
   content: {
    title: losers ? `😱 ${losers} 당첨!` : `🎉 ${G.name} 결과`,
    description: [pen && `🔥 벌칙: ${pen}`, `${G.name} · ${P.length}명`].filter(Boolean).join(' · '),
-   imageUrl: SITE_URL + 'share.png', imageWidth: 800, imageHeight: 400, link
+   ...img, link
   },
-  itemContent,
   buttons: [{ title: '나도 해보기', link }]
  });
 }
@@ -192,6 +259,7 @@ $('#bk').onclick = async () => {
  if (KAKAO_JS_KEY) {
   try {
    if (!kakaoReady()) { await loadKakao(); if (!Kakao.isInitialized()) Kakao.init(KAKAO_JS_KEY); }
+   if (SHARE_IMG && !SHARE_IMG.done) { toast('결과 그림을 준비하고 있어요…', 1500); try { SHARE_IMG.done = await SHARE_IMG.job; } catch (e) { SHARE_IMG.done = {}; } }
    sendKakao(t, url);
    return;
   } catch (e) {
