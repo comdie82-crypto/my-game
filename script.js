@@ -156,15 +156,25 @@ function loadKakao() {
   s.onload = ok; s.onerror = no; document.head.appendChild(s);
  });
 }
+// 카카오 SDK는 페이지를 열 때 미리 불러 둡니다.
+// 버튼을 누른 순간 바로 공유 창을 열어야 브라우저가 팝업을 막지 않기 때문입니다.
+const kakaoReady = () => !!(window.Kakao && Kakao.isInitialized && Kakao.isInitialized());
+if (KAKAO_JS_KEY) loadKakao().then(() => { if (!Kakao.isInitialized()) Kakao.init(KAKAO_JS_KEY); }).catch(e => console.warn('Kakao SDK load failed', e));
+function sendKakao(t, url) {
+ Kakao.Share.sendDefault({ objectType: 'text', text: t.slice(0, 200), link: { mobileWebUrl: url, webUrl: url }, buttonTitle: '나도 해보기' });
+}
 $('#bk').onclick = async () => {
  const t = shareText(), url = pageUrl();
  if (KAKAO_JS_KEY) {
   try {
-   await loadKakao();
-   if (!Kakao.isInitialized()) Kakao.init(KAKAO_JS_KEY);
-   Kakao.Share.sendDefault({ objectType: 'text', text: t.slice(0, 200), link: { mobileWebUrl: url, webUrl: url }, buttonTitle: '나도 해보기' });
+   if (!kakaoReady()) { await loadKakao(); if (!Kakao.isInitialized()) Kakao.init(KAKAO_JS_KEY); }
+   sendKakao(t, url);
    return;
-  } catch (e) { console.warn('Kakao share failed', e); }
+  } catch (e) {
+   console.warn('Kakao share failed', e);
+   toast('카카오톡 공유 창이 막혔어요. 팝업 차단을 풀고 다시 눌러 주세요', 3500);
+   return;
+  }
  }
  if (navigator.share) {
   try { await navigator.share({ title: '복불복 게임 결과', text: t }); return; }
