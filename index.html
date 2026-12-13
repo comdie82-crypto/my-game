@@ -1,58 +1,49 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffd23f">
 <title>복불복 게임</title>
-<meta name="claude:search" content="참가자 이름과 벌칙을 적고 사다리 타기, 돌림판, 제비뽑기, 폭탄 돌리기, 숫자 폭탄, 주사위 대결, 홀짝, 순서 정하기, 팀 나누기 중 하나를 골라 하는 복불복 게임 모음입니다. 결과는 휴대폰 공유 창으로 카카오톡에 보내거나 복사해 붙여넣을 수 있습니다. 주황 바탕 위 흰 카드에 색색의 게임 타일 아홉 개가 3×3으로 놓여 있습니다.">
+<meta name="claude:search" content="친구들과 즐기는 복불복 파티 게임 모음. 사다리 타기, 룰렛, 제비뽑기, 폭탄 돌리기, 주사위, 숫자 폭탄, 풍선 터뜨리기, 랜덤 경주, 복권 긁기 9가지 중 하나를 골라 참가자와 벌칙을 정하고 플레이합니다. 노란 바탕에 굵은 테두리의 게임쇼 스타일이며 결과를 카카오톡으로 공유할 수 있습니다.">
+<meta property="og:title" content="복불복 게임 9종">
+<meta property="og:description" content="사다리·룰렛·폭탄 돌리기… 오늘 걸리는 사람은 누구?">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<main class="wrap">
+<div class="wrap">
+ <section id="home">
   <header>
-    <h1>복불복 게임</h1>
-    <p class="rule">참가자와 벌칙을 정하고, 9가지 게임 중 하나를 골라 운명을 맡겨 보세요.</p>
+   <svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect x="6" y="6" width="52" height="52" rx="12" fill="#ff4f5a" stroke="currentColor" stroke-width="4"/><circle cx="22" cy="22" r="5" fill="#fff"/><circle cx="42" cy="42" r="5" fill="#fff"/><circle cx="32" cy="32" r="5" fill="#fff"/><circle cx="42" cy="22" r="5" fill="#fff"/><circle cx="22" cy="42" r="5" fill="#fff"/></svg>
+   <div><h1>복불복 게임</h1><p>오늘 걸리는 사람은 누구? 게임을 골라보세요</p></div>
   </header>
+  <div class="grid" id="grid"></div>
+  <p class="foot">참가자와 벌칙을 정하고 → 게임하고 → 결과를 카톡으로 공유!</p>
+ </section>
+ <section id="setup" class="hidden"></section>
+ <section id="play" class="hidden"></section>
+</div>
 
-  <!-- 처음 화면: 참가자 + 게임 고르기 -->
-  <section class="card" id="home">
-    <h2>참가자 <small id="pCount"></small></h2>
-    <ul class="players" id="players"></ul>
-    <button id="addP" class="ghost">+ 참가자 추가</button>
+<div id="modal" class="modal hidden" role="dialog" aria-modal="true">
+ <div class="mbox box">
+  <div class="em" id="mem">🎉</div>
+  <h2 id="mh"></h2>
+  <div id="mpen"></div>
+  <ul class="mlist" id="ml"></ul>
+  <div class="share">
+   <button class="btn kk" id="bk">💬 카카오톡 공유</button>
+   <button class="btn ghost" id="bc">결과 복사</button>
+  </div>
+  <textarea id="manual" class="txt hidden" readonly></textarea>
+  <div class="mrow">
+   <button class="btn teal" id="again">🔁 다시 하기</button>
+   <button class="btn ghost" id="tohome">🏠 다른 게임</button>
+  </div>
+ </div>
+</div>
 
-    <label class="penalty" for="penalty">벌칙
-      <input id="penalty" maxlength="30" placeholder="예: 커피 쏘기">
-    </label>
-
-    <h2 class="pick">게임 고르기</h2>
-    <div class="grid" id="games"></div>
-  </section>
-
-  <!-- 게임 화면 -->
-  <section class="card" id="play" hidden>
-    <div class="bar">
-      <button id="back" class="ghost">← 게임 목록</button>
-      <strong id="gameName"></strong>
-    </div>
-    <p class="desc" id="gameDesc"></p>
-    <div id="area"></div>
-
-    <div class="result" id="result" hidden>
-      <h3>결과</h3>
-      <p class="sum" id="resultSum"></p>
-      <ol class="rlist" id="resultList"></ol>
-      <div class="btns">
-        <button id="share" class="kakao">카톡으로 공유</button>
-        <button id="copy" class="ghost">결과 복사</button>
-        <button id="again" class="primary">다시 하기</button>
-      </div>
-    </div>
-  </section>
-
-  <p class="toast" id="toast" role="status" aria-live="polite"></p>
-</main>
 <script src="script.js"></script>
 </body>
 </html>
