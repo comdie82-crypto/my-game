@@ -1,7 +1,9 @@
 :root{color-scheme:light dark;
  --bg:light-dark(#ffd23f,#1c1a17);--card:light-dark(#fff,#2b2823);--ink:light-dark(#1b1b1b,#f6efdc);
  --line:light-dark(#1b1b1b,#f6efdc);--muted:light-dark(#5d5a52,#b8b09b);--soft:light-dark(#fff4cc,#38342c);
- --red:#ff4f5a;--teal:#00a6a6;--kakao:#FEE500}
+ --red:#ff4f5a;--teal:#00a6a6;--kakao:#FEE500;--green:#1f9d55;
+ --okbg:light-dark(#dcf6e6,#173a27);--okink:light-dark(#0f5c33,#bff0d3);
+ --mbg:light-dark(#2f2a8f,#15123f)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;min-height:100vh}
@@ -74,6 +76,7 @@ h3{margin:18px 0 8px;font-size:16px}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
 .lot{aspect-ratio:3/4;border:3px solid var(--line);border-radius:14px;background:repeating-linear-gradient(45deg,var(--teal) 0 10px,#0b8f8f 10px 20px);font-size:30px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#fff;transition:transform .3s}
 .lot.open{background:var(--card);color:var(--ink);transform:rotateY(360deg)}
+.lot.open:not(.bad){background:var(--green);color:#fff}
 .lot.bad{background:var(--red);color:#fff}
 .lot small{font-size:13px;font-weight:900}
 /* bomb */
@@ -116,17 +119,22 @@ h3{margin:18px 0 8px;font-size:16px}
 .scn{color:#fff;font-weight:900;text-align:center;padding:6px;border-bottom:3px solid var(--line);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .scb{position:relative;height:110px}
 .scr{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:"Black Han Sans",sans-serif;font-size:28px}
+.scr{background:var(--green);color:#fff}
 .scr.bad{background:var(--red);color:#fff}
 .scb canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;transition:opacity .4s;cursor:crosshair}
 /* modal */
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
-.mbox{width:min(100%,440px);max-height:92vh;overflow:auto;padding:22px;text-align:center}
+/* 결과 창: 남색 무대 배경 + 흰 결과판 */
+.mbox{width:min(100%,440px);max-height:92vh;overflow:auto;padding:22px;text-align:center;background:radial-gradient(circle at 50% 0,#4b45c9 0,var(--mbg) 70%);color:#fff}
+.mbox .mlist{background:var(--card);color:var(--ink);border:3px solid var(--line);border-radius:14px;padding:8px}
+.mbox .mlist li{border-left:8px solid transparent}
 .mbox .em{font-size:64px;line-height:1}
 .mbox h2{font-size:32px;margin-top:8px}
 .pen{display:inline-block;margin:10px 0 0;background:var(--red);color:#fff;border:2px solid var(--line);border-radius:999px;padding:4px 14px;font-weight:900}
 .mlist{list-style:none;padding:0;margin:14px 0;text-align:left;display:grid;gap:4px;font-size:15px}
 .mlist li{padding:6px 12px;border-radius:10px;background:var(--soft)}
-.mlist li.hit{background:var(--red);color:#fff;font-weight:900}
+.mlist li.hit{background:var(--red);color:#fff;font-weight:900;border-left:8px solid #b3121f}
+.mlist li.ok{background:var(--okbg);color:var(--okink);font-weight:700;border-left:8px solid var(--green)}
 .share{display:grid;grid-template-columns:2fr 1fr;gap:8px}
 .kk{background:var(--kakao);color:#1b1b1b}
 .mrow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}

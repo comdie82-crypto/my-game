@@ -123,7 +123,10 @@ function finish(r) {
  $('#mem').textContent = r.losers.length ? '😱' : '🎉';
  $('#mh').textContent = r.losers.length ? `${r.losers.join(', ')} 당첨!` : '결과 발표';
  $('#mpen').innerHTML = pen ? `<span class="pen">벌칙: ${esc(pen)}</span>` : '';
- $('#ml').innerHTML = r.lines.map(l => `<li class="${r.losers.some(n => l.startsWith(n + ' ') || l.includes(' ' + n + ' ') || l.endsWith(' ' + n)) ? 'hit' : ''}">${esc(l)}</li>`).join('');
+ // 걸린 줄은 빨강(hit), 통과한 줄은 초록(ok)으로 구분
+ const isHit = l => /꽝|💀|💥/.test(l) || r.losers.some(n => l.startsWith(n + ' ') || l.includes(' ' + n + ' ') || l.endsWith(' ' + n));
+ const isOk = l => /통과|😊|살았/.test(l);
+ $('#ml').innerHTML = r.lines.map(l => `<li class="${isHit(l) ? 'hit' : isOk(l) ? 'ok' : ''}">${esc(l)}</li>`).join('');
  $('#manual').classList.add('hidden');
  $('#modal').classList.remove('hidden');
  confetti(); fanfare();
