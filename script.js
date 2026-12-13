@@ -2,7 +2,9 @@
 /* ▼ 카카오 개발자센터(developers.kakao.com)에서 받은 JavaScript 키를 넣으면
      카카오톡 공유창이 바로 열립니다. (사이트 도메인을 앱 설정에 등록해야 해요)
      비워두면 휴대폰 공유창(카톡 선택 가능) → 안 되면 결과 복사로 동작합니다. */
-const KAKAO_JS_KEY = '';
+const KAKAO_JS_KEY = '5290d2a77abfaa8ef47e77d300abcfc7';
+// 공유 메시지의 '나도 해보기' 링크가 가리킬 배포 주소
+const SITE_URL = 'https://comdie82-crypto.github.io/my-game/';
 
 const $ = (s, r = document) => r.querySelector(s);
 const rnd = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
@@ -135,7 +137,7 @@ function shareText() {
  const url = pageUrl(); if (url) t += `\n\n나도 해보기 👉 ${url}`;
  return t;
 }
-function pageUrl() { try { return window.top === window && /^https?:/.test(location.protocol) ? location.href.split('#')[0] : ''; } catch (e) { return ''; } }
+function pageUrl() { return SITE_URL; }
 
 async function copyText(t) {
  try { await navigator.clipboard.writeText(t); return true; } catch (e) {}
@@ -160,7 +162,7 @@ $('#bk').onclick = async () => {
   try {
    await loadKakao();
    if (!Kakao.isInitialized()) Kakao.init(KAKAO_JS_KEY);
-   Kakao.Share.sendDefault({ objectType: 'text', text: t.slice(0, 200), link: { mobileWebUrl: url || 'https://developers.kakao.com', webUrl: url || 'https://developers.kakao.com' }, buttonTitle: '나도 해보기' });
+   Kakao.Share.sendDefault({ objectType: 'text', text: t.slice(0, 200), link: { mobileWebUrl: url, webUrl: url }, buttonTitle: '나도 해보기' });
    return;
   } catch (e) { console.warn('Kakao share failed', e); }
  }
