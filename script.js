@@ -160,8 +160,29 @@ function loadKakao() {
 // 버튼을 누른 순간 바로 공유 창을 열어야 브라우저가 팝업을 막지 않기 때문입니다.
 const kakaoReady = () => !!(window.Kakao && Kakao.isInitialized && Kakao.isInitialized());
 if (KAKAO_JS_KEY) loadKakao().then(() => { if (!Kakao.isInitialized()) Kakao.init(KAKAO_JS_KEY); }).catch(e => console.warn('Kakao SDK load failed', e));
+// 결과 한 줄을 카카오 카드의 '이름 | 결과' 칸으로 나눔
+function splitLine(l) {
+ for (const sep of [' → ', ': ', ' 🎲 ']) { const k = l.indexOf(sep); if (k > 0) return [l.slice(0, k), l.slice(k + sep.length)]; }
+ const k = l.indexOf(' '); return k > 0 ? [l.slice(0, k), l.slice(k + 1)] : ['', l];
+}
+// 카톡에서 받은 사람이 한눈에 보도록 카드(feed) 모양으로 보냄:
+// 그림 + 큰 제목(걸린 사람) + 벌칙 + 결과표(최대 5줄) + '나도 해보기' 버튼
 function sendKakao(t, url) {
- Kakao.Share.sendDefault({ objectType: 'text', text: t.slice(0, 200), link: { mobileWebUrl: url, webUrl: url }, buttonTitle: '나도 해보기' });
+ const r = LAST, pen = S.penalty.trim(), link = { mobileWebUrl: url, webUrl: url };
+ const losers = r.losers.join(', ');
+ const items = r.lines.slice(0, 5).map(l => { const [a, b] = splitLine(l); return { item: (a || '·').slice(0, 6), itemOp: b.slice(0, 14) }; });
+ const itemContent = { profileText: '복불복 게임', titleImageText: G.name, titleImageCategory: `${P.length}명 참가`, items };
+ if (losers) { itemContent.sum = '걸린 사람'; itemContent.sumOp = losers.slice(0, 14); }
+ Kakao.Share.sendDefault({
+  objectType: 'feed',
+  content: {
+   title: losers ? `😱 ${losers} 당첨!` : `🎉 ${G.name} 결과`,
+   description: [pen && `🔥 벌칙: ${pen}`, `${G.name} · ${P.length}명`].filter(Boolean).join(' · '),
+   imageUrl: SITE_URL + 'share.png', imageWidth: 800, imageHeight: 400, link
+  },
+  itemContent,
+  buttons: [{ title: '나도 해보기', link }]
+ });
 }
 $('#bk').onclick = async () => {
  const t = shareText(), url = pageUrl();
